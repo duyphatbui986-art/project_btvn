@@ -1,0 +1,109 @@
+﻿@{
+    Layout = "~/Views/_Shared/_LayoutIndex.cshtml";
+}
+@using project_btvn.Models
+@model List<project_btvn.Models.Item>
+
+
+<div class="container" style="max-width: 1200px; margin: 40px auto; padding: 0 20px;">
+    <h2 style="font-weight: bold; margin-bottom: 5px;">Billing & Shipping</h2>
+    <p style="color: #666; margin-bottom: 30px;">Please check your shipping information and confirm your order.</p>
+
+    <form action="/Cart/Checkout" method="post">
+        <div style="display: flex; gap: 40px; align-items: flex-start;">
+
+            <!-- CỘT TRÁI: Thông tin giao nhận và thanh toán -->
+            <div style="flex: 1.5; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                <h3 style="font-size: 18px; font-weight: bold; margin-bottom: 20px;">1. Shipping Information</h3>
+
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Full Name *</label>
+                    <input type="text" name="shippingName" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Phone Number *</label>
+                        <input type="tel" name="PhoneNumber"  required style="width: 300px; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Email Address</label>
+                        <input type="email" name="shippingEmail" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Detailed Shipping Address *</label>
+                    <input type="text" name="shippingAddress" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+                </div>
+
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Order Notes (Optional)</label>
+                    <textarea name="note" rows="3" placeholder="Notes about your order, e.g. special notes for delivery." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+                </div>
+
+                <h3 style="font-size: 18px; font-weight: bold; margin-bottom: 15px;">2. Payment Method</h3>
+                <div style="border: 1px solid #eee; padding: 15px; border-radius: 6px; margin-bottom: 10px;">
+                    <label style="display: flex; align-items: center; cursor: pointer; font-weight: 500;">
+                        <input type="radio" name="paymentMethod" value="COD" checked style="margin-right: 10px;" /> Cash on Delivery (COD)
+                    </label>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: Tóm tắt đơn hàng -->
+            <div style="flex: 1; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                <h3 style="font-size: 18px; font-weight: bold; margin-bottom: 20px;">Your Order (@Model.Sum(x => x.Quantity))</h3>
+
+                <div style="max-height: 250px; overflow-y: auto; margin-bottom: 20px;">
+                    @foreach (var item in Model)
+                    {
+                        <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+                            <img src="~/Upload/Products/@item.ProductRecord.Photo" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />
+                            <div style="flex: 1;">
+                                <div style="font-size: 13px; font-weight: 500;">@item.ProductRecord.Name</div>
+                                <div style="font-size: 12px; color: #777;">
+                                    @if (!string.IsNullOrEmpty(item.Color))
+                                    {
+                                        <span>Color: @item.Color</span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(item.Size))
+                                    {
+                                        <span> - Size: @item.Size</span>
+                                    }
+                                    <span> | Qty: @item.Quantity</span>
+                                </div>
+                            </div>
+                            <div style="font-size: 13px; font-weight: bold;">
+                                @string.Format("{0:N0}", (item.ProductRecord.Price - (item.ProductRecord.Price * item.ProductRecord.Discount) / 100) * item.Quantity) đ
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; color: #555;">
+                    <span>Subtotal:</span>
+                    <span>@string.Format("{0:N0}", Cart.CartTotal(Context.Session)) đ</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 14px; color: #555;">
+                    <span>Shipping:</span>
+                    <span style="color: #28a745; font-weight: 500;">Free Shipping</span>
+                </div>
+
+                <hr style="border: none; border-top: 1px solid #eee; margin: 15px 0;">
+
+                <div style="display: flex; justify-content: space-between; margin-bottom: 25px; font-size: 18px; font-weight: bold;">
+                    <span>Total:</span>
+                    <span style="color: #e53935;">@string.Format("{0:N0}", Cart.CartTotal(Context.Session)) đ</span>
+                </div>
+
+                <button type="submit" style="width: 100%; background: #000; color: #fff; padding: 14px; border: none; border-radius: 30px; font-weight: bold; cursor: pointer; text-align: center;">
+                    PLACE ORDER
+                </button>
+                <div style="text-align: center; margin-top: 15px;">
+                    <a href="/Cart/Read" style="font-size: 13px; color: #666; text-decoration: none;">← Return to cart</a>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>

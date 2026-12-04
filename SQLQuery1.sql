@@ -1,0 +1,5 @@
+IF COL_LENGTH('Products', 'Stock') IS NULL
+BEGIN
+    ALTER TABLE Products
+    ADD Stock INT NOT NULL CONSTRAINT DF_Products_Stock DEFAULT (0);
+END;

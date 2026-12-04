@@ -1,0 +1,202 @@
+﻿@{
+    Layout = "~/Views/_Shared/_LayoutDetail.cshtml"; 
+}
+@using project_btvn.Models
+@functions{
+    public MyDbContext db = new MyDbContext();
+    //láy   tên danh mục theo Id
+    public string GetCategoryName(int _CategoryId)
+    {
+        var item = db.Categories.Find(_CategoryId);
+        if(item != null)
+        {
+            return item.Name;
+        }
+        return "";
+    }
+
+}
+<div class="product-detail">
+    <div class="main-left">
+        <div class="product-gallery">
+            <div class="main-image">
+                <img src="/Upload/Products/@Model.Photo" style="width:450px;">
+            </div>
+            <div class="thumbnail-list">
+                <div> <img src="/Upload/Products/@Model.Photo" style="width:100px;border-radius:10px;"></div>
+               
+            </div>
+            
+        </div>
+    </div>
+
+    <div class="main-right">
+        <div class="product-info">
+            <h1 class="product-title">@Model.Name</h1>
+
+            <div class="rating">
+                <div class="star product-rating-stars" aria-label="Average rating">
+                    @for (var index = 1; index <= 5; index++)
+                    {
+                        <i class="fa-solid fa-star @(index <= Math.Round((double)(ViewBag.AverageRating ?? 0)) ? "filled" : "empty")"></i>
+                    }
+                </div>
+                <p>@String.Format("{0:0.0}", ViewBag.AverageRating ?? 0)/5 (@(ViewBag.RatingCount ?? 0) reviews)</p>
+            </div>
+
+        </div>
+
+        <div class="price-container">
+            
+            <span class="original-price">  @String.Format("{0:#,##0}", Model.Price) &#x20AB; </span>
+            <span class="current-price">@String.Format("{0:#,##0}", (Model.Price - (Model.Price * Model.Discount) / 100)) &#x20AB;</span>
+            <span class="discount-badge">
+                <i>
+                    @if (Model.Discount > 0)
+                    {
+                        <span class="badge-discount">-@Model.Discount%</span>
+                    }
+                </i>
+            </span>
+        </div>
+
+        <p class="description">
+          
+           
+            @* Html. Raw Là đối tượng để chuyển các thẻ html đặc biệt sang dạng html thường *@
+            @Html.Raw(Model.Description)
+            @Html.Raw(Model.Content)
+            
+        </p>
+
+        <div class="product-inventory" aria-label="Product availability">
+            <span><strong>Remaining: </strong> @Model.Stock products</span>
+            <span><strong>Sold: </strong> @(ViewBag.SoldQuantity ?? 0) products</span>
+        </div>
+
+
+
+        <!-- Đưa toàn bộ khu vực lựa chọn vào thẻ form để submit lên Controller -->
+        <form action="/Cart/Add" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input type="hidden" name="color" id="selected-color" value="Black" />
+            <input type="hidden" name="size" id="selected-size" value="Large" />
+            <!-- Color Selection -->
+            <div class="option-group">
+                <label>Select Colors</label>
+                <div class="color-options" id="color-group" style="display: flex; gap: 10px;">
+                    <!-- Ô input ẩn này sẽ chứa tên màu đang được chọn để gửi về Controller -->
+                    <input type="hidden" name="color" id="selected-color" value="Black" />
+
+                    <!-- Các nút chọn màu -->
+                    <button type="button" class="color-btn color-1 active" onclick="selectColor(this, 'Black')" style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid #000; background: #333; color: #fff; cursor: pointer;">✓</button>
+                    <button type="button" class="color-btn color-2" onclick="selectColor(this, 'Brown')" style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid #ccc; background: #8B4513; cursor: pointer;"></button>
+                    <button type="button" class="color-btn color-3" onclick="selectColor(this, 'Navy')" style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid #ccc; background: #000080; cursor: pointer;"></button>
+                </div>
+            </div>
+
+            <!-- Size Selection -->
+            <div class="option-group">
+                <label>Choose Size</label>
+                <div class="size-options" id="size-group">
+                    <!-- Dùng input ẩn để lưu giá trị size đang chọn -->
+                    <input type="hidden" name="size" id="selected-size" value="Large" />
+                    <button type="button" class="size-btn" onclick="selectSize(this, 'Small')">Small</button>
+                    <button type="button" class="size-btn" onclick="selectSize(this, 'Medium')">Medium</button>
+                    <button type="button" class="size-btn active" onclick="selectSize(this, 'Large')">Large</button>
+                    <button type="button" class="size-btn" onclick="selectSize(this, 'X-Large')">X-Large</button>
+                </div>
+            </div>
+
+            <!-- Quantity & Add to Cart Action -->
+            <div class="action-group">
+                <div class="quantity-selector">
+                    <button type="button" onclick="decreaseQty()">-</button>
+                    <!-- Dùng thẻ input type="number" để truyền số lượng -->
+                    <input type="number" name="quantity" id="quantity-input" value="1" min="1" max="@Model.Stock" style="width: 40px; text-align: center; border: none; background: transparent;" />
+                    <button type="button" onclick="increaseQty()">+</button>
+                </div>
+
+                 <div class="detail-cart-actions">
+                     <button type="submit" name="buyNow" value="false" class="add-to-cart-btn" @(Model.Stock <= 0 ? "disabled" : "")>@(Model.Stock <= 0 ? "Out of stock" : "Add to Cart")</button>
+                     <button type="submit" name="buyNow" value="true" class="buy-now-btn" @(Model.Stock <= 0 ? "disabled" : "")>Buy Now</button>
+                 </div>
+            </div>
+        </form>
+
+        <!-- Đoạn Script nhỏ xử lý tương tác chọn Màu, Size và Tăng giảm số lượng -->
+        <script>
+            function selectColor(btn, colorName) {
+                document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('selected-color').value = colorName;
+            }
+
+            function selectSize(btn, sizeName) {
+                document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('selected-size').value = sizeName;
+            }
+
+            function increaseQty() {
+                var input = document.getElementById('quantity-input');
+                 var max = parseInt(input.max || '999999');
+                 input.value = Math.min(parseInt(input.value) + 1, max);
+            }
+
+            function decreaseQty() {
+                var input = document.getElementById('quantity-input');
+                if (parseInt(input.value) > 1) {
+                    input.value = parseInt(input.value) - 1;
+                }
+            }
+        </script>
+        <script>
+            function selectColor(btn, colorName) {
+                // 1. Xóa hết class 'active' và dấu tích ở tất cả các nút màu khác
+                document.querySelectorAll('.color-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.innerHTML = "";
+                    b.style.border = "2px solid #ccc"; // Viền xám cho các nút không chọn
+                });
+
+                // 2. Thêm class 'active' và dấu tích '✓' cho nút vừa được click
+                btn.classList.add('active');
+                btn.innerHTML = "✓";
+                btn.style.border = "2px solid #000"; // Viền đen nổi bật cho nút đang chọn
+
+                // 3. Gán giá trị tên màu vào thẻ input ẩn để khi submit form nó sẽ gửi đi
+                document.getElementById('selected-color').value = colorName;
+
+                // (Kiểm tra bằng F12 trên trình duyệt Console)
+                console.log("Đã chọn màu: " + colorName);
+            }
+        </script>
+
+    </div>
+</div>
+
+<section class="product-reviews" aria-label="Customer reviews">
+    <h2>Customer reviews</h2>
+    @if (ViewBag.ProductReviews != null && ViewBag.ProductReviews.Count > 0)
+    {
+        foreach (var review in ViewBag.ProductReviews)
+        {
+            <article class="product-review">
+                <strong class="review-customer-name">@review.CustomerName</strong>
+                <div class="review-stars-display">
+                    @for (var index = 1; index <= 5; index++)
+                    {
+                        <span class="@(index <= review.Star ? "active" : "")"><i class="fa-solid fa-star"></i></span>
+                    }
+                </div>
+                <p>@review.Comment</p>
+                <small>@review.Created.ToString("dd/MM/yyyy HH:mm")</small>
+            </article>
+        }
+    }
+    else
+    {
+        <p class="no-reviews">No reviews yet.</p>
+    }
+</section>

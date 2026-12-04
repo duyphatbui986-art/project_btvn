@@ -1,0 +1,147 @@
+﻿@{
+    //Set Layout for this view
+    Layout = "~/Areas/Admin/Views/_Shared/_Layout.cshtml";
+}
+@using project_btvn.Models
+@functions{
+    public MyDbContext db =  new MyDbContext();
+    //Kiểm tra User có trong menu hay không
+    public bool CheckPermission(int menuId, int userId)
+    {
+        var permission = db.MenuUser.FirstOrDefault(p => p.MenuId == menuId && p.UserId == userId);
+        if(permission != null)
+        {
+            return true;
+        }
+        return false;
+    }
+}
+
+
+<main class="dashboard-content">
+    <div class="container-fluid px-3 px-lg-4 py-4">
+        <div class="page-heading">
+            <div class="page-heading-copy">
+                <span class="page-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                <div>
+                    <p class="eyebrow mb-1">Management</p>
+                    <h1 class="h3 mb-1">Menu</h1>
+                    <p class="text-muted mb-0">Review accounts, roles, account status, and team ownership.</p>
+                </div>
+            </div>
+            <div class="heading-actions">
+                <a class="btn btn-outline-secondary btn-sm" href="tables.html">
+                    <i class="bi bi-download" aria-hidden="true"></i> Export
+                </a>
+
+                <a class="btn btn-primary btn-sm" href="/Admin/Menus/Create">
+                    <i class="bi bi-person-plus" aria-hidden="true">
+
+                    </i> Create Menu
+                </a>
+            </div>
+        </div>
+
+        <section class="row g-3 mt-1" aria-label="Menu summary">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <article class="metric-card metric-primary">
+                    <div class="metric-top">
+                        <span class="metric-label">Total Menu</span>
+                        <span class="metric-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="metric-value">8,742</div>
+                    <div class="metric-meta">
+                        <span class="text-success">+5.1%</span>
+                        <span>this month</span>
+                    </div>
+                </article>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <article class="metric-card metric-success">
+                    <div class="metric-top">
+                        <span class="metric-label">Active</span>
+                        <span class="metric-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="metric-value">7,980</div>
+                    <div class="metric-meta">
+                        <span class="text-success">91%</span>
+                        <span>healthy accounts</span>
+                    </div>
+                </article>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <article class="metric-card metric-warning">
+                    <div class="metric-top">
+                        <span class="metric-label">Pending</span>
+                        <span class="metric-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="metric-value">184</div>
+                    <div class="metric-meta">
+                        <span class="text-warning">12</span>
+                        <span>need approval</span>
+                    </div>
+                </article>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <article class="metric-card metric-danger">
+                    <div class="metric-top">
+                        <span class="metric-label">Suspended</span>
+                        <span class="metric-icon"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="metric-value">38</div>
+                    <div class="metric-meta">
+                        <span class="text-danger">4</span>
+                        <span>flagged today</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel mt-3">
+            <div class="panel-header">
+                <div>
+                    <h2 class="h5 mb-1 section-title"><i class="bi bi-table" aria-hidden="true"></i><span>Menu List</span></h2>
+                    <p class="text-muted mb-0">Search, review, and manage team member accounts.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <input class="form-control form-control-sm table-search" type="search" placeholder="Search users" data-table-search="usersTable" aria-label="Search users">
+                    <a class="btn btn-primary btn-sm" href="/Admin/Menus/Create">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i>Create Menu
+                    </a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <form method="post" action="/Admin/Menus/PermissionPost/@ViewBag.MenuId">
+                    <table class="table align-middle mb-0" id="usersTable" data-searchable-table>
+                        <tbody>
+                            <tr>
+                                <td style="width: 50px;"></td>
+                                <th>Email</th>
+                            </tr>
+                            @foreach (var item in Model)
+                            {
+                                string str_checked = CheckPermission(ViewBag.MenuId, item.Id) ? "checked" : "";
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <!-- Thêm input hidden chứa ID của tất cả user có mặt trên danh sách -->
+                                        <input type="hidden" name="userIds" value="@item.Id" />
+
+                                        <!-- Checkbox giữ nguyên tên user_<Id> để kiểm tra trong Request.Form -->
+                                        <input type="checkbox" @str_checked name="user_@item.Id" value="@item.Id" />
+                                    </td>
+                                    <td>@item.Email</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <input type="submit" value="Gán user vào menu" class="btn btn-primary mt-3" />
+                </form>
+           
+        </section>
+    </div>
+</main>
+
+

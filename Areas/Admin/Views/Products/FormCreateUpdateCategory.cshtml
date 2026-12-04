@@ -1,0 +1,69 @@
+﻿@{
+    //Set Layout for this view
+    Layout = "~/Areas/Admin/Views/_Shared/_Layout.cshtml";
+}
+@using project_btvn.Models
+@{
+    string Action = ViewBag.Action;
+    string Name = Model?.Name ?? "";
+    string ParentId = Model?.ParentId.ToString()?? "0";
+    string DisplayHomePage = Model?.DisplayHomePage.ToString() ?? "0";
+}
+@functions{
+    public MyDbContext db = new MyDbContext();
+    public List<ItemCategory> GetParent()
+    {
+        List<ItemCategory> result = db.Categories.Where(Item => Item.ParentId == 0).OrderByDescending(Item => Item.CategoryId).ToList();
+        return result != null ? result : new List<ItemCategory>();
+    }
+}
+<main class="dashboard-content">
+    <div class="container-fluid px-3 px-lg-4 py-4">
+        <div class="page-heading">
+            <div class="page-heading-copy">
+                <span class="page-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+                <div>
+                    <p class="eyebrow mb-1">Management</p>
+                    <h1 class="h3 mb-1">Create Category</h1>
+                    <p class="text-muted mb-0">Create a new category.</p>
+                </div>
+            </div>
+            <div class="heading-actions"><a class="btn btn-outline-secondary btn-sm" href="/Admin/Products/Categories/"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Categories</a></div>
+        </div>
+
+        <section class="row g-3">
+            <div class="col-12 col-xl-8">
+                <form method="post" action="@Action" class="panel needs-validation" novalidate>
+                    <div class="panel-header"><div><h2 class="h5 mb-1 section-title"><i class="bi bi-person-plus" aria-hidden="true"></i><span>Categories Information</span></h2><p class="text-muted mb-0">Create a user account with validated fields.</p></div></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="name"> Name</label>
+                            <input class="form-control" value="@Name" type="text" name="Name" required>
+
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="email">Parent</label>
+                            <select class="form-control" name="ParentID">
+                                <option value="0"></option>
+                                @foreach(var row in GetParent())
+                                {
+                                    <option value="@row.CategoryId "@row.CategoryId.ToString() == ParentId ? "selected": "">@row.Name</option>
+                                }
+                                <option value="1">option name</option>
+                            </select>
+
+                        </div>
+                        <div class="col-md-6">
+                            
+                            <input type="checkbox"@if (Convert.ToInt16(DisplayHomePage) == 1) { <text>checked</text> } name="DisplayHomePage"/>Hiển thị trang chủ
+                        </div>
+
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="users.html">Cancel</a><button class="btn btn-primary" type="submit"><i class="bi bi-person-check" aria-hidden="true"></i> Process</button></div>
+                </form>
+            </div>
+
+        </section>
+    </div>
+</main>

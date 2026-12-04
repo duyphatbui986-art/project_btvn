@@ -1,0 +1,251 @@
+﻿@{
+    Layout = "~/Views/_Shared/_LayoutDetail.cshtml";
+}
+@using project_btvn.Models
+@*Các thư viện phân trang*@
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<ItemProduct>
+@functions {
+    public MyDbContext db = new MyDbContext();
+    //Lấy tên danh mục theo Id
+    public string GetCategoryName(int? _CategoryId)
+    {
+        var item = db.Categories.Find(_CategoryId);
+        if (item != null)
+        {
+            return item.Name;
+        }
+        return "";
+    }
+
+    public List<ItemCategory> GetProductCategories()
+    {
+        return db.Categories
+            .Where(category => db.Products.Any(product => product.CategoryId == category.CategoryId))
+            .OrderBy(category => category.ParentId)
+            .ThenBy(category => category.Name)
+            .ToList();
+    }
+
+    public bool IsCategorySelected(int categoryId)
+    {
+        var selected = ViewBag.SelectedCategoryIds as int[];
+        return selected != null && selected.Contains(categoryId);
+    }
+
+    public bool IsAllCategoriesSelected()
+    {
+        var selected = ViewBag.SelectedCategoryIds as int[];
+        return selected == null || !selected.Any(categoryId => categoryId > 0);
+    }
+
+    public bool IsPriceSelected(string priceRange)
+    {
+        var selected = ViewBag.SelectedPriceRanges as string[];
+        return selected != null && selected.Contains(priceRange);
+    }
+}
+<div class="top-main">
+    <div class="top-list">
+        @if (ViewBag.CategoryId != null)
+        {
+            <div class="list-name">
+                @{
+                    int? catId = Convert.ToInt32(ViewBag.CategoryId);
+                }
+                <h2>@GetCategoryName(catId)</h2>
+            </div>
+        }
+       
+    </div>
+</div>
+<div class="container-top-main">
+    <div class="menu-left">
+        <section class="sidebar-section sidebar-categories">
+            <h3 class="sidebar-title">Product Categories</h3>
+            <ul class="category-menu">
+                @foreach (var category in GetProductCategories())
+                {
+                    <li class="@(category.CategoryId == (int)(ViewBag.CategoryId ?? 0) ? "selected" : "")">
+                        <a href="/Products/Category/@category.CategoryId">@category.Name</a>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="sidebar-section sidebar-filters">
+            <h3 class="sidebar-title">Product Filters</h3>
+            <form method="get" action="/Products" class="product-filter-form">
+                <div class="filter-group">
+                    <span class="filter-name">By Category</span>
+                    <label class="filter-checkbox">
+                        <input type="radio" name="categoryIds" value="0" checked="@(IsAllCategoriesSelected() ? "checked" : null)" />
+                        <span>All Products</span>
+                    </label>
+                    @foreach (var category in GetProductCategories())
+                    {
+                        <label class="filter-checkbox">
+                            <input type="radio" name="categoryIds" value="@category.CategoryId" checked="@(IsCategorySelected(category.CategoryId) ? "checked" : null)" />
+                            <span>@category.Name</span>
+                        </label>
+                    }
+                </div>
+                <div class="filter-group">
+                    <span class="filter-name">By Price</span>
+                    <label class="filter-checkbox">
+                        <input type="radio" name="priceRanges" value="under500" checked="@(IsPriceSelected("under500") ? "checked" : null)" />
+                        <span>Under 500,000 đ</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="radio" name="priceRanges" value="500to1m" checked="@(IsPriceSelected("500to1m") ? "checked" : null)" />
+                        <span>500,000 - 1,000,000 đ</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="radio" name="priceRanges" value="over1m" checked="@(IsPriceSelected("over1m") ? "checked" : null)" />
+                        <span>Over 1,000,000 đ</span>
+                    </label>
+                </div>
+                <button type="submit" class="filter-submit">Apply Filters</button>
+                <a href="/Products" class="filter-reset">Clear Filters</a>
+            </form>
+        </section>
+    </div>
+    <div class ="right-product-content" style="flex: 1; display: flex; flex-direction: column;">
+    <!-- Khu vực danh sách sản phẩm bố cục mới -->
+    <div class="product_list">
+        @foreach (var product in Model)
+        {
+           
+            <div class="card">
+                <div class="card-bgc">
+                    <!-- Ảnh sản phẩm và các Badge (Nhãn giảm giá, trạng thái) -->
+                    <div class="product-img-wrap">
+                        @if (product.Discount > 0)
+                        {
+                            <span class="badge-discount">-@product.Discount%</span>
+                        }
+                       
+
+                        <a href="/Products/Details/@product.Id" class="product-img">
+                            <img src="~/Upload/Products/@product.Photo" title="@product.Name" alt="@product.Name">
+                        </a>
+                    </div>
+
+                    <!-- Thông tin chi tiết sản phẩm -->
+                    <div class="card-body">
+                        <p class="product-name">
+                            <a href="/Products/Detail/@product.Id">@product.Name</a>   
+                        </p>
+
+                        <div class="product-price">
+                            <span class="old-price">@String.Format("{0:#,##0}", product.Price) &#x20AB;  </span>
+                            <span class="new-price">@String.Format("{0:#,##0}", (product.Price - (product.Price * product.Discount) / 100)) &#x20AB;</span>
+                        </div>
+                        <div class="product-sold">
+                            <span>Đã bán 3</span>
+                        </div>
+                    </div>
+
+                    <!-- Nút thêm vào giỏ hàng dạng bo tròn chuẩn mẫu ảnh 2 -->
+                    <div class="action-btn">
+                         <div class="card-cart-actions">
+                             <button type="button" class="button-cart quick-add-button"
+                                     data-product-id="@product.Id" data-product-name="@product.Name">
+                                 <i class="fa-solid fa-cart-shopping"></i> Add to cart
+                             </button>
+                             <button type="button" class="button-cart quick-buy-card-button"
+                                     data-product-id="@product.Id" data-product-name="@product.Name">
+                                 Buy now
+                             </button>
+                         </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+
+    <div id="quick-add-modal" class="quick-add-modal" aria-hidden="true">
+        <div class="quick-add-dialog" role="dialog" aria-modal="true" aria-labelledby="quick-add-title">
+            <button type="button" class="quick-add-close" aria-label="Close">&times;</button>
+            <h3 id="quick-add-title">Add to cart</h3>
+            <p class="quick-add-product-name"></p>
+            <form action="/Cart/Add" method="post">
+                <input type="hidden" name="id" class="quick-add-id" />
+                <input type="hidden" name="quantity" value="1" />
+                <label>Color</label>
+                <div class="quick-add-options">
+                    <label><input type="radio" name="color" value="Black" checked /> Black</label>
+                    <label><input type="radio" name="color" value="Brown" /> Brown</label>
+                    <label><input type="radio" name="color" value="Navy" /> Navy</label>
+                </div>
+                <label>Size</label>
+                <div class="quick-add-options">
+                    <label><input type="radio" name="size" value="Small" /> Small</label>
+                    <label><input type="radio" name="size" value="Medium" checked /> Medium</label>
+                    <label><input type="radio" name="size" value="Large" /> Large</label>
+                    <label><input type="radio" name="size" value="X-Large" /> X-Large</label>
+                </div>
+                <div class="quick-add-actions">
+                    <button type="submit" name="buyNow" value="false" class="quick-add-submit">Add to cart</button>
+                    <button type="submit" name="buyNow" value="true" class="quick-buy-submit">Buy now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const modal = document.getElementById('quick-add-modal');
+            if (!modal) return;
+            const name = modal.querySelector('.quick-add-product-name');
+            const id = modal.querySelector('.quick-add-id');
+
+            document.querySelectorAll('.quick-add-button, .quick-buy-card-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    id.value = button.dataset.productId;
+                    name.textContent = button.dataset.productName;
+                    modal.classList.toggle('buy-only', button.classList.contains('quick-buy-card-button'));
+                    modal.classList.toggle('add-only', button.classList.contains('quick-add-button'));
+                    modal.querySelector('#quick-add-title').textContent = button.classList.contains('quick-buy-card-button') ? 'Buy now' : 'Add to cart';
+                    modal.classList.add('is-open');
+                    modal.setAttribute('aria-hidden', 'false');
+                });
+            });
+
+            const closeModal = () => {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+            };
+            modal.querySelector('.quick-add-close').addEventListener('click', closeModal);
+            modal.addEventListener('click', event => {
+                if (event.target === modal) closeModal();
+            });
+        })();
+    </script>
+
+
+
+    <div>
+        <!-- Phần phân trang -->
+        <div class="product-pagination">
+            <div class="product-pagination-summary">
+                Trang @(Model != null && Model.PageCount < Model.PageNumber ? 0 : (Model != null ? Model.PageNumber : 0)) / @(Model != null ? Model.PageCount : 0)
+            </div>
+            <div class="product-pagination-nav">
+                @if (Model != null && Model.PageCount > 1)
+                {
+                    var actionName = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+                    var categoryId = ViewBag.CategoryId;
+
+                    @Html.PagedListPager(Model, page => Url.Action(actionName, new { id = categoryId, page }), new PagedListRenderOptions {
+                    LiElementClasses = new string[] { "page-item" },
+                                PageClasses = new string[] { "page-link" }
+                                })
+                                }
+            </div>
+        </div>
+    </div>
+</div>
+</div>

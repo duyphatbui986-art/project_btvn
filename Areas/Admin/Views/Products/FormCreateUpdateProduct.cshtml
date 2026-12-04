@@ -1,0 +1,176 @@
+﻿@{
+    //Set Layout for this view
+    Layout = "~/Areas/Admin/Views/_Shared/_Layout.cshtml";
+}
+@using project_btvn.Models
+@{
+
+    string Action = ViewBag.Action;
+    string Name = Model?.Name ?? "";
+    string CategoryId = Model?.CategoryId.ToString() ?? "0";
+    string Hot = Model?.Hot.ToString() ?? "0";
+    string Price = Model?.Price.ToString() ?? "0";
+    string Description = Model ?. Description ?? "";
+    string Content = Model ?. Content ?? "";
+    string Photo = Model ?. Photo ?? "";
+    string Discount = Model?.Discount.ToString() ?? "0";
+    string Stock = Model?.Stock.ToString() ?? "0";
+}
+
+@functions{
+    public MyDbContext db = new MyDbContext();
+    public List<ItemCategory> GetCategory(int _ParentId)
+    {
+        List<ItemCategory> result = db.Categories.Where(Item => Item.ParentId == 0).OrderByDescending(Item => Item.CategoryId).ToList();
+        return result != null ? result : new List<ItemCategory>();
+    }
+    public List<ItemCategory> GetSubCategory(int _CategoryId)
+    {
+        List<ItemCategory> result = db.Categories.Where(Item => Item.ParentId == _CategoryId).OrderByDescending(Item => Item.CategoryId).ToList();
+        return result != null ? result : new List<ItemCategory>();
+    }
+}
+
+
+<main class="dashboard-content">
+    <div class="container-fluid px-3 px-lg-4 py-4">
+        <div class="page-heading">
+            <div class="page-heading-copy">
+                <span class="page-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+                <div>
+                    <p class="eyebrow mb-1">Management</p>
+                    <h1 class="h3 mb-1">Add Products</h1>
+                    <p class="text-muted mb-0">Create a new products.</p>
+                </div>
+            </div>
+            <div class="heading-actions"><a class="btn btn-outline-secondary btn-sm" href="/Admin/Products/Categories/"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Categories</a></div>
+        </div>
+
+        <section class="row g-3">
+            <div class="col-12 col-xl-8">
+                <form class="panel needs-validation" action="@ViewBag.Action" method="post" enctype="multipart/form-data" novalidate>
+                    <div class="panel-header"><div><h2 class="h5 mb-1 section-title"><i class="bi bi-person-plus" aria-hidden="true"></i><span>Product Information</span></h2><p class="text-muted mb-0">Create a user account with validated fields.</p></div></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Name</label>
+                            <input class="form-control" name="Name" value="@Name" type="text" required>
+
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Price</label>
+                            <input class="form-control" name="Price" value="@Price" type="number" step="any" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Discount</label>
+                            <input class="form-control" name="Discount" value="@Discount" type="number" required>
+
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Stock</label>
+                            <input class="form-control" name="Stock" value="@Stock" type="number" min="0" required>
+                        </div>
+                       
+                        
+                        <div class="col-md-6">
+                            <label class="form-label" for="firstName">Category</label>
+                            <select name="CategoryId" class="form-control" >
+                                @{
+                                    List<ItemCategory> categories = GetCategory(0);
+                                }
+                                @foreach(var category in categories)
+                                {
+                                    string selected = category.CategoryId.ToString() == CategoryId ? "selected" : "";
+
+                                     <option value="@category.CategoryId">@category.Name</option>
+                                     List<ItemCategory> subcategories = GetSubCategory(category.CategoryId);
+                                    @foreach (var subcategory in subcategories)
+                                    {
+                                    string subSelected = subcategory.CategoryId. ToString() == CategoryId ?
+                                    "selected" : "";
+                                    <option @subSelected value="@subcategory.CategoryId"> -- @subcategory.Name</option>
+                                    }
+                                    
+
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="lastName">Description</label>
+                            <textarea class="form-control" id="Description" name="Description">@Description</textarea>
+                            <div class="invalid-feedback">Last name is required.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="email">Content</label>
+                            <textarea class="form-control" id="Content" name="Content">@Content</textarea>
+                            <div class="invalid-feedback">Enter a valid email.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hot</label>
+                            @{
+                                string strChecked = Hot == "1" ? "checked" : "";
+                            }
+
+                            <input @strChecked  id="Hot" name="Hot" type="checkbox" >
+                            <div class="invalid-feedback">.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="email">Upload image</label>
+                            <input type="file" name="Photo"/>
+                        </div>
+                        
+                       
+                        
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                        <a class="btn btn-outline-secondary" href="/Admin/Products/Read/">Cancel</a>
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-person-check" aria-hidden="true"></i> Process
+                         </button>
+                        </div>
+                </form>
+            </div>
+            <div class="col-12 col-xl-4">
+                <div class="panel h-100">
+                    <h2 class="h5 mb-3 section-title">
+                        <i class="bi bi-list-check" aria-hidden="true"></i>
+                        <span>Access Checklist</span>
+                    </h2>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <span class="activity-dot bg-success"></span>
+                        <div>
+                            <p class="mb-1 fw-semibold">Assign role</p>
+                            <p class="text-muted small mb-0">Start with the least privileged role.</p>
+                        </div>
+                        </div>
+                        <div class="activity-item">
+                            <span class="activity-dot bg-primary"></span
+                            ><div><p class="mb-1 fw-semibold">Add team</p>
+                                <p class="text-muted small mb-0">Team ownership controls dashboards.</p>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <span class="activity-dot bg-warning"></span>
+                                <div>
+                                    <p class="mb-1 fw-semibold">Send invite</p>
+                                    <p class="text-muted small mb-0">Users receive activation by email.</p>
+                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</main>
+<script>
+    ClassicEditor.create(document.querySelector('#Description'))
+        .then(editor => {
+            editor.ui.view.editable.element.classList.add('editor-fixed');
+        });
+
+    ClassicEditor.create(document.querySelector('#Content'))
+        .then(editor => {
+            editor.ui.view.editable.element.classList.add('editor-fixed-content');
+        });
+</script>

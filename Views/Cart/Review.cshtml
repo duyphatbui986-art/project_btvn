@@ -1,0 +1,42 @@
+@using project_btvn.Models
+@model ItemOrder
+@{
+    Layout = "~/Views/_Shared/_LayoutIndex.cshtml";
+    var details = ViewBag.OrderDetails as IEnumerable<dynamic>;
+}
+
+<div class="review-page">
+    <a class="back-orders" href="/Cart/Orders">? My Orders</a>
+    <div class="review-card">
+        <p class="orders-eyebrow">Completed order</p>
+        <h1>Review your products</h1>
+        <p class="review-intro">Please rate the products you purchased in order #DH@(Model.Create.ToString("yyyy"))@Model.Id.</p>
+        @if (details != null)
+        {
+            foreach (var item in details)
+            {
+                <form method="post" action="/Products/Rate" class="review-product-form">
+                    <input type="hidden" name="id" value="@item.Product.Id" />
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <div class="review-product-info">
+                        <img src="~/Upload/Products/@item.Product.Photo" alt="@item.Product.Name" />
+                        <div><strong>@item.Product.Name</strong><span>Quantity: @item.Detail.Quantity</span></div>
+                    </div>
+                    <div class="review-stars">
+                        @for (var index = 5; index >= 1; index--)
+                        {
+                            <input type="radio" id="review-@item.Product.Id-@index" name="star" value="@index" required />
+                            <label for="review-@item.Product.Id-@index"><i class="fa-solid fa-star"></i></label>
+                        }
+                    </div>
+                    <textarea name="comment" maxlength="500" placeholder="Write your review..." required></textarea>
+                    <button type="submit">Submit review</button>
+                </form>
+            }
+        }
+    </div>
+</div>
+
+<style>
+    .review-page { max-width: 850px; margin: 40px auto; padding: 0 20px; }.back-orders { color: #111; text-decoration: none; }.review-card { margin-top: 18px; padding: 30px; border: 1px solid #eee; border-radius: 16px; background: #fff; box-shadow: 0 8px 25px rgba(0,0,0,.05); }.orders-eyebrow { margin: 0 0 6px; color: #ff4d4f; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }.review-card h1 { margin: 0 0 8px; }.review-intro { margin-bottom: 25px; color: #777; }.review-product-form { display: grid; grid-template-columns: 1fr auto; gap: 12px 20px; padding: 18px 0; border-top: 1px solid #eee; }.review-product-info { display: flex; align-items: center; gap: 12px; }.review-product-info img { width: 65px; height: 65px; border-radius: 7px; object-fit: cover; }.review-product-info div { display: flex; flex-direction: column; gap: 6px; }.review-product-info span { color: #777; font-size: 13px; }.review-stars { display: flex; flex-direction: row-reverse; align-items: center; gap: 2px; }.review-stars input { position: absolute; opacity: 0; }.review-stars label { color: #ccc; font-size: 26px; cursor: pointer; }.review-stars label:hover, .review-stars label:hover ~ label, .review-stars input:checked ~ label { color: #ffbd23; }.review-product-form textarea { grid-column: 1 / 2; min-height: 75px; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; resize: vertical; }.review-product-form button { align-self: end; padding: 10px 18px; border: 0; border-radius: 22px; background: #111; color: #fff; font-family: inherit; cursor: pointer; } 
+</style>

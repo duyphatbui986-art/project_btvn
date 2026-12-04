@@ -1,0 +1,56 @@
+﻿@{
+    Layout = "~/Views/_Shared/_LayoutIndex.cshtml";
+}
+<div class="login-container">
+    <h1 class="login-title">Log in to This website</h1>
+    <div class="login-body">
+        <div class="main-left">
+            <div class="login-form">
+                <form method="post" action="@ViewBag.Action">
+                <div class="row">
+                    <label>Email Address</label>
+                    <div class="input">
+
+                        <input type="Email" name="Email" placeholder="Yeshwanthchecking12@outlook.com" required />
+                    </div>
+                </div>
+                <div class="row">
+                    <label>Password</label>
+                    <div class="password">
+
+                        <input type="Password" name="Password" placeholder="password" required/>
+                        <i class="fa-regular fa-eye"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-button">
+                    Login
+                </button>
+                </form>
+            </div>
+        </div>
+        <div class="divider">
+
+            <span>OR</span>
+        </div>
+        <div class="main-right">
+            <button class="btn-social">
+                <img src="~/Frontend/img/logo-google.png" />
+                <span>Continue with Google</span>
+            </button>
+            <button class="btn-social">
+                <img src="~/Frontend/img/logo-apple.png" />
+                <span>Continue with Apple</span>
+            </button>
+        </div>
+    </div>
+</div>
+<div class="login-register-link">
+    Don't have an account yet?<a href="/Account/Register">Register now.</a>
+</div>
+<div class="login-footer">
+    <a href="" class="forgot-link">CAN'T LOG IN?</a>
+    <p class="captcha-text">
+        Secure Login with reCAPTCHA subject to Google<br> <a href="">Terms</a> & <a href="">Privacy</a>
+    </p>
+</div>

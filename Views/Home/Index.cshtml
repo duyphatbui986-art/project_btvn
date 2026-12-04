@@ -1,0 +1,373 @@
+﻿
+@{
+    Layout = "~/Views/_Shared/_LayoutIndex.cshtml";
+}
+@using project_btvn.Models
+@functions{
+    public MyDbContext db = new MyDbContext();
+    //Lấy 4 sản phẩm nổi bật
+    public List<ItemProduct> GetProductHot()
+    {
+        return db.Products.Where(m => m.Hot == 1).OrderByDescending(m => m.Id).Take(4).ToList();
+    }
+    //Lấy các danh mục hiển thị ở trang chủ
+    public List<ItemCategory> GetCategoryHome()
+    {
+        return db.Categories.Where(m => m.DisplayHomePage == 1).OrderByDescending(m => m.CategoryId).ToList();
+    }
+    //Lấy sản phẩm thuộc danh mục
+    public List<ItemProduct> GetProductByCategory(int _CategoryId)
+    {
+        return db.Products.Where(m => m.CategoryId == _CategoryId).OrderByDescending(m => m.Id).ToList();
+    }
+    //Lấy 4 tin nổi bật
+    public List<ItemNews> GetNewsHot()
+    {
+        return db.News.Where(m => m.Hot == 1).OrderByDescending(m => m.Id).Take(4).ToList();
+    }
+
+}
+<div class="top-main">
+    <div class="container container-top-main">
+        <div class="slider">
+            <div class="item-slider">
+                <img src="~/Frontend/img/nike-just-do-it.jpg.png" />
+            </div>
+            <div class="content-slider">
+                <h2>SUMMER IS HERE, AND IT'S TIME TO GET OUT AND <span>ENJOY THE SUN!</span></h2>
+            </div>
+        </div>
+        <div class="content">
+            <p>
+                The best way to beat the heat is to buy new clothes, but if you're not sure where to start, we've
+                got you covered.
+            </p>
+            <p>
+                Here are some of our favorite products that will make you look amazing in the
+                summer:
+            </p>
+        </div>
+        <div class="summer-shop">
+            <a href="">Summer Shop</a>
+        </div>
+        <div class="featured">
+            <h1>Hot Product</h1>
+        </div>
+        <div class="product_list">
+            @{
+                var hotProduct = GetProductHot();
+            }
+            <!--start-->
+            @foreach (var item in hotProduct)
+            {
+
+
+                <div class="card">
+                    <div class="card-bgc">
+                        <a class="product-img-wrap">
+                        <img src="~/Upload/Products/@item.Photo" width="100%" title="@item.Name" alt="@item.Name"/>
+                    </a>
+                    <div class="cart-body">
+                        <h3 class="product-name">
+                            <a href="~/Products/Detail/@item.Id">@item.Name</a>
+                        </h3>
+                        
+                        <div class="product-price">
+                            <span class="old-price">@String.Format("{0:#,##0}", item.Price) &#x20AB;  </span>
+                            <span class="new-price">@String.Format("{0:#,##0}", (item.Price - (item.Price * item.Discount) / 100)) &#x20AB;</span>
+                        </div>
+                        <div class="product-sold">
+                            <span>Đã bán 3</span>
+                        </div>
+                        <p>
+                                <a href="/Products/Rate/1"><i class="fa-solid fa-star"></i></a>
+                                <a href="/Products/Rate/2"><i class="fa-solid fa-star"></i></a>
+                                <a href="/Products/Rate/3"><i class="fa-solid fa-star"></i></a>
+                                <a href="/Products/Rate/4"><i class="fa-solid fa-star"></i></a>
+                                <a href="/Products/Rate/5"><i class="fa-solid fa-star"></i></a>
+                            
+                        </p>
+                        <div class="action-btn">
+                            <form>
+                                <div class="card-cart-actions">
+                                    <button type="button" class="button-cart quick-add-button" data-product-id="@item.Id" data-product-name="@item.Name">Add To Cart</button>
+                                    <button type="button" class="button-cart quick-buy-card-button" data-product-id="@item.Id" data-product-name="@item.Name">Buy Now</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+            <!--end-->
+            
+        </div>
+        <div class="view-all">
+            <a href="">View all</a>
+        </div>
+        <div class="top-seling">
+            <h1>
+                Top seling
+            </h1>
+        </div>
+        <!--start-->
+
+       
+            @{
+                var categoryHome = GetCategoryHome();
+            }
+            @foreach (var itemCategory in categoryHome)
+            {
+                <div class="special-collection">
+                    <div class="tabs-container">
+                        <div class="row" style="margin-top:10px;">
+                            <div class="head-tabs head-tab1 col-lg-11">
+                                <h2 style="font-weight:bold; color:red; ">@itemCategory.Name</h2>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                    </div>
+                    
+                     @{
+                        var productByCategory = GetProductByCategory(itemCategory.CategoryId);
+                    }
+                <div class="product_list">
+                    @foreach (var item in productByCategory)
+                    {
+
+
+                        <div class="card">
+                            <div class="card-bgc">
+                                <a class="product-img-wrap">
+                                    <img src="~/Upload/Products/@item.Photo" width="100%" title="@item.Name" alt="@item.Name" />
+                                </a>
+                                <div class="cart-body">
+                                    <h3 class="product-name">
+                                        <a href="~/Products/Detail/@item.Id">@item.Name</a>
+                                    </h3>
+
+                                    <div class="product-price">
+                                        <span class="old-price">@String.Format("{0:#,##0}", item.Price) &#x20AB;  </span>
+                                        <span class="new-price">@String.Format("{0:#,##0}", (item.Price - (item.Price * item.Discount) / 100)) &#x20AB;</span>
+                                    </div>
+                                    <div class="product-sold">
+                                        <span>Đã bán 3</span>
+                                    </div>
+                                    <p>
+                                        <a href="/Products/Rate/1"><i class="fa-solid fa-star"></i></a>
+                                        <a href="/Products/Rate/2"><i class="fa-solid fa-star"></i></a>
+                                        <a href="/Products/Rate/3"><i class="fa-solid fa-star"></i></a>
+                                        <a href="/Products/Rate/4"><i class="fa-solid fa-star"></i></a>
+                                        <a href="/Products/Rate/5"><i class="fa-solid fa-star"></i></a>
+
+                                    </p>
+                                    <div class="action-btn">
+                                        <form>
+                                            <div class="card-cart-actions">
+                                                <button type="button" class="button-cart quick-add-button" data-product-id="@item.Id" data-product-name="@item.Name">Add To Cart</button>
+                                                <button type="button" class="button-cart quick-buy-card-button" data-product-id="@item.Id" data-product-name="@item.Name">Buy Now</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                   
+                    }
+                </div>
+            </div>
+            }
+            <!--end-->
+             <div id="quick-add-modal" class="quick-add-modal" aria-hidden="true">
+        <div class="quick-add-dialog" role="dialog" aria-modal="true" aria-labelledby="quick-add-title">
+            <button type="button" class="quick-add-close" aria-label="Close">&times;</button>
+            <h3 id="quick-add-title">Add to cart</h3>
+            <p class="quick-add-product-name"></p>
+            <form action="/Cart/Add" method="post">
+                <input type="hidden" name="id" class="quick-add-id" />
+                <input type="hidden" name="quantity" value="1" />
+                <label>Color</label>
+                <div class="quick-add-options">
+                    <label><input type="radio" name="color" value="Black" checked /> Black</label>
+                    <label><input type="radio" name="color" value="Brown" /> Brown</label>
+                    <label><input type="radio" name="color" value="Navy" /> Navy</label>
+                </div>
+                <label>Size</label>
+                <div class="quick-add-options">
+                    <label><input type="radio" name="size" value="Small" /> Small</label>
+                    <label><input type="radio" name="size" value="Medium" checked /> Medium</label>
+                    <label><input type="radio" name="size" value="Large" /> Large</label>
+                    <label><input type="radio" name="size" value="X-Large" /> X-Large</label>
+                </div>
+                <div class="quick-add-actions">
+                    <button type="submit" name="buyNow" value="false" class="quick-add-submit">Add to cart</button>
+                    <button type="submit" name="buyNow" value="true" class="quick-buy-submit">Buy now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const modal = document.getElementById('quick-add-modal');
+            if (!modal) return;
+            const name = modal.querySelector('.quick-add-product-name');
+            const id = modal.querySelector('.quick-add-id');
+
+            document.querySelectorAll('.quick-add-button, .quick-buy-card-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    id.value = button.dataset.productId;
+                    name.textContent = button.dataset.productName;
+                    modal.classList.toggle('buy-only', button.classList.contains('quick-buy-card-button'));
+                    modal.classList.toggle('add-only', button.classList.contains('quick-add-button'));
+                    modal.querySelector('#quick-add-title').textContent = button.classList.contains('quick-buy-card-button') ? 'Buy now' : 'Add to cart';
+                    modal.classList.add('is-open');
+                    modal.setAttribute('aria-hidden', 'false');
+                });
+            });
+
+            const closeModal = () => {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+            };
+            modal.querySelector('.quick-add-close').addEventListener('click', closeModal);
+            modal.addEventListener('click', event => {
+                if (event.target === modal) closeModal();
+            });
+        })();
+    </script>
+         
+       
+        <div class="view-all">
+            <a href="">View all</a>
+        </div>
+            <div class="home-blog">
+                <h2 class="title" style="font-weight:bold; color:red;"> <span>News</span></h2>
+                <div class="row">
+                    <div class="owl-home-blog owl-home-blog-bottompage">
+                        @{
+                            var hotNews = GetNewsHot();
+
+                        }
+                        @foreach( var itemNews in hotNews)
+                        {
+                           
+                            <div class="item">
+                                <div class="article">
+                                    <a href="/News/Detail/@itemNews.Id" class="image"> <img src="~/Upload/News/@itemNews.Photo" alt="@itemNews.Name" title="@itemNews.Name" class="img-responsive"> </a>
+                                    <div class="info">
+                                        <h3><a class="text3line" href="/News/Detail/@itemNews.Id" style="font-weight: bold;">@itemNews.Name</a></h3>
+                                    <p class="desc">@Html.Raw(itemNews.Description)</p>
+                                    </div>
+                                </div>
+                            </div>
+                          
+                        }
+                </div>    
+    </div>
+</div>
+<div class="mid-main">
+    <div class="container container-mid-main">
+        <div class="work-out-outfits">
+            <h1>
+                Work-Out Outfits
+            </h1>
+            <div class="category category-grid">
+                <div class="category-card">
+                    <a class="cart-img">
+                        <img src="~/Frontend/img/figure-men.png" width="100%" />
+                    </a>
+                            <a href="/Products/Category/1" class="shop-btn">Shop Men's</a>
+                </div>
+                <div class="category-card">
+                    <a class="cart-img">
+                        <img src="~/Frontend/img/figure-women.png" width="100%" />
+                    </a>
+                            <a href="/Products/Category/2" class="shop-btn">Shop Women's</a>
+                </div>
+                <div class="category-card">
+                    <a class="cart-img">
+                        <img src="~/Frontend/img/figure-kid.png" width="100%" />
+                    </a>
+                            <a href="/Products/Category/3" class="shop-btn">Shop Kid's</a>
+                </div>
+
+            </div>
+            <h1>
+                More from Design Studio of Eureka
+            </h1>
+            <div class="category category-grid">
+                <div class="category-card">
+                    <a class="cart-img">
+                        <img src="~/Frontend/img/figure_men2.png" width="100%" />
+                    </a>
+                            <a href="/Products/Category/1" class="shop-btn2">Men's</a>
+                </div>
+                <div class="category-card">
+                    <a class="cart-img">
+                        <img src="~/Frontend/img/figure_women2.png" width="100%" />
+                    </a>
+                            <a href="/Products/Category/2" class="shop-btn2">Women's</a>
+                </div>
+                <div class="category-card">
+                    <a class="cart-img">
+                        <img src="~/Frontend/img/figure_kid2.png" width="100%" />
+                    </a>
+                            <a href="/Products/Category/3" class="shop-btn2">Kid's</a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-bottom-main">
+    <div class="bottom-main">
+        <div class="bottom-container">
+            <div class="footer-col">
+                <h4 class="footer-title">Icononic</h4>
+                <ul class="bottom-list">
+                    <li>
+                        <a href="">Air Force 1</a>
+                        <a href="">King crown</a>
+                        <a href="">Air Max 90</a>
+                        <a href="">Air Max 50</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-title">Shoes</h4>
+                <ul class="bottom-list">
+                    <li>
+                        <a href="">All Shoes</a>
+                        <a href="">Custom Shoes</a>
+                        <a href="">Nike Shoes</a>
+                        <a href="">Adidas Shoes</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-title">Clothing</h4>
+                <ul class="footer-list">
+                    <li>
+                        <a href="">All Clothing</a>
+                        <a href="">MOdest Wear</a>
+                        <a href="">Hoodies & Pullovers</a>
+                        <a href="">Shirts & Tops</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-title">Kids</h4>
+                <ul class="footer-list">
+                    <li>
+                        <a href="">Infant & Toddler Shoes</a>
+                        <a href="">Kids' Shoes</a>
+                        <a href="">Kids' Summer Shoes</a>
+                        <a href="">Kids' Basketball Shoes</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,132 @@
+﻿    @using project_btvn.Models
+    @using Newtonsoft.Json
+    @using project_btvn.Models
+    @functions{
+        public MyDbContext db = new MyDbContext();
+        //Lấy danh mục cấp 0
+        public List<ItemCategory> GetCategoryParent()
+        {
+            return db.Categories.Where(m => m.ParentId == 0).ToList();
+        }
+        //Lấy danh mục cấp 1
+        public List<ItemCategory> GetCategoryChild(int _CategoryId  )
+        {
+            return db.Categories.Where(m => m.ParentId == _CategoryId).ToList();
+        }
+    }
+    <div class="top">
+        <div class="container container-top">
+            <div class="content-top">
+                Sign up and get 20% of your first order.
+            <a href="/Account/Register">Sign up now</a>
+             
+            
+            </div>
+
+        </div>
+    </div>
+    <div class="content-header">
+        <div class="container container-content-header">
+            <div class="shop-name">
+                Eureka
+            </div>
+            <div class="menu">
+                <ul>
+                    <li>
+                        <a href="/Home" class="@(Context.Request.Path.StartsWithSegments("/Home") ? "active" : "")">Home</a>
+                    </li>
+                    <li>
+                            <a href="/Products/" class="@(Context.Request.Path.StartsWithSegments("/Products") ? "active" : "")">Products</a>
+                        <ul class="sub-menu">
+                            @{
+                                var categoryParent = GetCategoryParent();
+                            }
+                            @foreach (var itemParent in categoryParent)
+                            {
+                                <li><a href="/Products/Category/@itemParent.CategoryId">@itemParent.Name</a></li>
+
+                                var categoryChild = GetCategoryChild(itemParent.CategoryId);
+                                foreach (var itemChild in categoryChild)
+                                {
+                                    <!-- Thêm class sub-child hoặc dùng style padding trực tiếp -->
+                                    <li style="padding-left:15px;"><a href="/Products/Category/@itemChild.CategoryId">@itemChild.Name</a></li>
+                                }
+                            }
+                        </ul>
+                    </li>
+                   
+                    <li>
+                    <a href="/Cart" class="@(Context.Request.Path.StartsWithSegments("/Cart") ? "active" : "")">Cart</a>
+                    </li>
+                    <li>
+                        <a href="/News" class="@(Context.Request.Path.StartsWithSegments("/News") ? "active" : "")">News</a>
+                    </li>
+                    <li>
+                        <a href="/Contact">Contact</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="content-header-right">
+                <form method="get" action="/Products" class="form-search">
+                    <input type="text" name="q" value="@ViewBag.SearchTerm" placeholder="Search for products..." />
+                    <button type="submit">
+                        <img src="~/Frontend/img/searchbutton.png">
+                    </button>
+                </form>
+                @{ var miniCart = Cart.GetCart(Context.Session) ?? new List<Item>(); }
+                <div class="mini-cart @(Context.Request.Path.StartsWithSegments("/Cart") ? "mini-cart-on-cart-page" : "")">
+                    <a href="/Cart" class="header-cart" aria-label="Shopping cart">
+                        <img src="~/Frontend/img/cart.png">
+                        <span class="mini-cart-count">@Cart.CartQuantity(Context.Session)</span>
+                    </a>
+                    <div class="mini-cart-dropdown">
+                        @if (miniCart.Any())
+                        {
+                            <div class="mini-cart-items">
+                                @foreach (var cartItem in miniCart)
+                                {
+                                    var salePrice = cartItem.ProductRecord.Price - (cartItem.ProductRecord.Price * cartItem.ProductRecord.Discount / 100);
+                                    <a class="mini-cart-item" href="/Products/Detail/@cartItem.ProductRecord.Id">
+                                        <img src="~/Upload/Products/@cartItem.ProductRecord.Photo" alt="@cartItem.ProductRecord.Name">
+                                        <span class="mini-cart-item-info">
+                                            <strong>@cartItem.ProductRecord.Name</strong>
+                                            <small>@cartItem.Quantity x @String.Format("{0:N0}", salePrice) đ</small>
+                                        </span>
+                                    </a>
+                                }
+                            </div>
+                            <a class="mini-cart-view" href="/Cart">View cart</a>
+                        }
+                        else
+                        {
+                            <span class="mini-cart-empty">Your cart is empty.</span>
+                        }
+                    </div>
+                </div>
+                <div class="account-menu">
+                @if (!String.IsNullOrEmpty(Context.Session.GetString("Customer_IsLoggedIn")))
+                {
+                    <a href="/Account/Login" class="login" aria-label="Tài khoản">
+                        <img src="~/Frontend/img/login.png">
+                    </a>
+                    <span class="account-name">@(Context.Session.GetString("Customer_Name") ?? Context.Session.GetString("Customer_Email"))</span>
+                    <div class="account-dropdown">
+                        <a href="/Cart/Orders">My Orders</a>
+                        <a href="/Account/Logout">Logout</a>
+                    </div>
+                }
+                else
+                {
+                    <a href="/Account/Login" class="login" aria-label="Tài khoản">
+                        <img src="~/Frontend/img/login.png">
+                    </a>
+                    <div class="account-dropdown">
+                        <a href="/Account/Login">Login</a>
+                        <a href="/Account/Register">Register</a>
+                    </div>
+                }
+                </div>
+            </div>
+        </div>
+
+    </div>

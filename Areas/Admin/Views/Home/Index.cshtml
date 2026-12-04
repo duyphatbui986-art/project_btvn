@@ -1,0 +1,39 @@
+﻿@{
+    //import file _Layout.cshtml vào đây
+    Layout = "~/Areas/Admin/Views/_Shared/_Layout.cshtml";       
+}
+@using project_btvn.Models
+@{
+    var db = new MyDbContext();
+    var productCount = db.Products.Count();
+    var categoryCount = db.Categories.Count();
+    var newsCount = db.News.Count();
+    var orderCount = db.Orders.Count();
+    var pendingOrders = db.Orders.Count(order => order.Status == 0 || order.Status == 1);
+}
+
+<main class="dashboard-content">
+    <div class="container-fluid px-3 px-lg-4 py-4">
+        <div class="page-heading">
+            <div class="page-heading-copy">
+                <span class="page-icon"><i class="bi bi-grid-1x2-fill"></i></span>
+                <div>
+                    <p class="eyebrow mb-1">Eureka store</p>
+                    <h1 class="h3 mb-1">Tổng quan</h1>
+                    <p class="text-muted mb-0">Theo dõi các hoạt động chính trên website của bạn.</p>
+                </div>
+            </div>
+            <div class="heading-actions"><a class="btn btn-primary btn-sm" href="/" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Xem website</a></div>
+        </div>
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-xl-3"><a class="metric-card metric-primary d-block" href="/Admin/Products/Read"><div class="metric-top"><span class="metric-label">Sản phẩm</span><span class="metric-icon"><i class="bi bi-box-seam"></i></span></div><div class="metric-value">@productCount</div><div class="metric-meta">Quản lý kho hàng</div></a></div>
+            <div class="col-12 col-sm-6 col-xl-3"><a class="metric-card metric-success d-block" href="/Admin/Products/Categories"><div class="metric-top"><span class="metric-label">Danh mục</span><span class="metric-icon"><i class="bi bi-tags"></i></span></div><div class="metric-value">@categoryCount</div><div class="metric-meta">Phân loại sản phẩm</div></a></div>
+            <div class="col-12 col-sm-6 col-xl-3"><a class="metric-card metric-warning d-block" href="/Admin/Orders/Index"><div class="metric-top"><span class="metric-label">Đơn hàng</span><span class="metric-icon"><i class="bi bi-receipt"></i></span></div><div class="metric-value">@orderCount</div><div class="metric-meta">@pendingOrders đơn cần xử lý</div></a></div>
+            <div class="col-12 col-sm-6 col-xl-3"><a class="metric-card metric-danger d-block" href="/Admin/News/Read"><div class="metric-top"><span class="metric-label">Tin tức</span><span class="metric-icon"><i class="bi bi-newspaper"></i></span></div><div class="metric-value">@newsCount</div><div class="metric-meta">Nội dung website</div></a></div>
+        </div>
+        <div class="row g-3 mt-1">
+            <div class="col-12 col-lg-7"><section class="panel h-100"><div class="panel-header"><div><h2 class="h5 mb-1 section-title"><i class="bi bi-lightning-charge"></i><span>Thao tác nhanh</span></h2><p class="text-muted mb-0">Các chức năng đang có trên Eureka.</p></div></div><div class="quick-actions"><a href="/Admin/Products/Create" class="quick-action"><i class="bi bi-plus-circle"></i><span>Thêm sản phẩm</span></a><a href="/Admin/Products/CreateCategory" class="quick-action"><i class="bi bi-folder-plus"></i><span>Thêm danh mục</span></a><a href="/Admin/News/Create" class="quick-action"><i class="bi bi-file-earmark-plus"></i><span>Đăng tin tức</span></a><a href="/Admin/Orders/Index" class="quick-action"><i class="bi bi-truck"></i><span>Xử lý đơn hàng</span></a></div></section></div>
+            <div class="col-12 col-lg-5"><section class="panel h-100"><h2 class="h5 mb-3 section-title"><i class="bi bi-info-circle"></i><span>Phạm vi quản trị</span></h2><p class="text-muted mb-3">Admin được đồng bộ với các khu vực sản phẩm, danh mục, tin tức, giỏ hàng/đơn hàng và tài khoản của website.</p><a class="btn btn-outline-dark btn-sm" href="/Products">Xem cửa hàng <i class="bi bi-arrow-right"></i></a></section></div>
+        </div>
+    </div>
+</main>

@@ -1,0 +1,60 @@
+﻿@{
+    Layout = "~/Areas/Admin/Views/_Shared/_Layout.cshtml";
+}
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@using project_btvn.Models
+@functions {
+    public MyDbContext db = new MyDbContext();
+    public ItemCustomer GetCustomer(int id) => db.Customers.FirstOrDefault(item => item.Id == id) ?? new ItemCustomer();
+    public string GetStatusText(int status) => status switch
+    {
+        1 => "Đang xử lý",
+        2 => "Đang vận chuyển",
+        3 => "Hoàn tất",
+        4 => "Đã hủy",
+        _ => "Chờ xác nhận"
+    };
+    public string GetStatusClass(int status) => status switch
+    {
+        1 => "status-processing",
+        2 => "status-shipping",
+        3 => "status-completed",
+        4 => "status-cancelled",
+        _ => "status-pending"
+    };
+}
+<main class="dashboard-content">
+    <div class="container-fluid px-3 px-lg-4 py-4">
+        <div class="page-heading"><div class="page-heading-copy"><span class="page-icon"><i class="bi bi-receipt"></i></span><div><p class="eyebrow mb-1">Eureka store</p><h1 class="h3 mb-1">Đơn hàng</h1><p class="text-muted mb-0">Theo dõi và cập nhật trạng thái đơn hàng từ website.</p></div></div></div>
+        <div class="order-dashboard-grid">
+            <div class="order-stat order-stat-total"><i class="bi bi-bag-check"></i><div><strong>@ViewBag.TotalOrders</strong><span>Tổng số đơn hàng</span></div></div>
+            <div class="order-stat order-stat-pending"><i class="bi bi-clock"></i><div><strong>@ViewBag.PendingOrders</strong><span>Chờ xác nhận</span></div></div>
+            <div class="order-stat order-stat-processing"><i class="bi bi-gear"></i><div><strong>@ViewBag.ProcessingOrders</strong><span>Đang xử lý</span></div></div>
+            <div class="order-stat order-stat-shipping"><i class="bi bi-truck"></i><div><strong>@ViewBag.ShippingOrders</strong><span>Đang vận chuyển</span></div></div>
+            <div class="order-stat order-stat-completed"><i class="bi bi-check-circle"></i><div><strong>@ViewBag.CompletedOrders</strong><span>Hoàn tất</span></div></div>
+            <div class="order-stat order-stat-cancelled"><i class="bi bi-x-circle"></i><div><strong>@ViewBag.CancelledOrders</strong><span>Đã hủy</span></div></div>
+        </div>
+        <section class="panel">
+            <div class="panel-header"><div><h2 class="h5 mb-1 section-title"><i class="bi bi-table"></i><span>Danh sách đơn hàng</span></h2><p class="text-muted mb-0">Các đơn hàng mới nhất của cửa hàng.</p></div></div>
+            <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Khách hàng</th><th>Địa chỉ</th><th>Điện thoại</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+            @foreach (var item in Model)
+            {
+                var customer = GetCustomer(item.CustomerId);
+                <tr><td>@customer.Name</td><td>@customer.Address</td><td>@customer.Phone</td><td>@item.Create.ToString("dd/MM/yyyy HH:mm")</td><td>@string.Format("{0:N0}", item.Price) đ</td><td><span class="order-status @GetStatusClass(item.Status)"><i></i>@GetStatusText(item.Status)</span></td><td><div class="order-actions"><a class="btn btn-outline-dark btn-sm" href="/Admin/Orders/Detail/@item.Id" title="Xem chi tiết"><i class="bi bi-eye"></i> Chi tiết</a>@if (item.Status == 0){<form method="post" action="/Admin/Orders/UpdateStatus/@item.Id"><button class="order-action-btn action-processing" name="status" value="1" title="Chờ xử lý"><i class="bi bi-gear"></i></button></form>}@if (item.Status == 0 || item.Status == 1){<form method="post" action="/Admin/Orders/UpdateStatus/@item.Id"><button class="order-action-btn action-shipping" name="status" value="2" title="Đang vận chuyển"><i class="bi bi-truck"></i></button></form>}@if (item.Status == 0 || item.Status == 1 || item.Status == 2){<form method="post" action="/Admin/Orders/UpdateStatus/@item.Id"><button class="order-action-btn action-completed" name="status" value="3" title="Hoàn tất"><i class="bi bi-check-lg"></i></button></form>}</div></td></tr>
+            }
+            </tbody></table></div>
+            <div class="admin-pagination">
+                <span class="pagination-summary">Trang @(Model.PageNumber) / @(Model.PageCount)</span>
+                @Html.PagedListPager((IPagedList)Model, p => Url.Action("Index", new { page = p }), new PagedListRenderOptions
+                {
+                    LiElementClasses = new[] { "page-item" },
+                    PageClasses = new[] { "page-link" },
+                    UlElementClasses = new[] { "pagination", "mb-0" },
+                    DisplayLinkToFirstPage = PagedListDisplayMode.Never,
+                    DisplayLinkToLastPage = PagedListDisplayMode.Never
+                })
+            </div>
+        </section>
+    </div>
+</main>

@@ -1,0 +1,130 @@
+﻿@using project_btvn.Models
+@functions{
+    public MyDbContext db = new MyDbContext();
+    public List<ItemMenu> GetMenuByUser(int userId)
+    {
+        var listMenu = from m in db.Menus
+                       join mu in db.MenuUser on m.Id equals mu.MenuId
+                       where mu.UserId == userId
+                       select m;
+        return listMenu.ToList();
+    }
+    public bool CanAccess(string controller)
+    {
+        if (string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (!int.TryParse(Context.Session.GetString("Id"), out var userId))
+        {
+            return false;
+        }
+
+        return (from menuUser in db.MenuUser
+                join menu in db.Menus on menuUser.MenuId equals menu.Id
+                where menuUser.UserId == userId && menu.Controller.ToLower() == controller.ToLower()
+                select menu.Id).Any();
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Trang quản trị Eureka">
+    <title>Eureka | Quản trị</title>
+
+    <link rel="stylesheet" href="~/Admin/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/Admin/vendors/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/Admin/css/style.css">
+    @* Add ckeditor *@
+    <!-- CKEditor -->
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.2.1/classic/ckeditor.js"></script>
+    <!-- jQuery + Select2 -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+
+<body>
+    <div class="admin-shell">
+        <div class="sidebar-backdrop" data-sidebar-close></div>
+
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="Main navigation">
+            <div class="sidebar-header">
+                <a class="brand-mark" href="/Admin/Home/Index" aria-label="Eureka dashboard">
+                    <span class="brand-icon"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i></span>
+                    <span class="brand-copy">
+                        <span class="brand-title">Eureka</span>
+                        <span class="brand-subtitle">Khu vực quản trị</span>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Điều hướng quản trị">
+                <a class="nav-link @(Context.Request.Path.StartsWithSegments("/Admin/Home") ? "active" : "")" href="/Admin/Home/Index"><span class="nav-icon"><i class="bi bi-grid-1x2-fill"></i></span><span class="nav-text">Tổng quan</span></a>
+                @if (CanAccess("Categories"))
+                {
+                    <a class="nav-link @(Context.Request.Path.StartsWithSegments("/Admin/Products/Categories") ? "active" : "")" href="/Admin/Products/Categories"><span class="nav-icon"><i class="bi bi-tags"></i></span><span class="nav-text">Danh mục sản phẩm</span></a>
+                }
+                @if (CanAccess("Products"))
+                {
+                    <a class="nav-link @(Context.Request.Path.StartsWithSegments("/Admin/Products") && !Context.Request.Path.StartsWithSegments("/Admin/Products/Categories") ? "active" : "")" href="/Admin/Products/Read"><span class="nav-icon"><i class="bi bi-box-seam"></i></span><span class="nav-text">Sản phẩm</span></a>
+                }
+                @if (CanAccess("News"))
+                {
+                    <a class="nav-link @(Context.Request.Path.StartsWithSegments("/Admin/News") ? "active" : "")" href="/Admin/News/Read"><span class="nav-icon"><i class="bi bi-newspaper"></i></span><span class="nav-text">Tin tức</span></a>
+                }
+                @if (CanAccess("Orders"))
+                {
+                    <a class="nav-link @(Context.Request.Path.StartsWithSegments("/Admin/Orders") ? "active" : "")" href="/Admin/Orders/Index"><span class="nav-icon"><i class="bi bi-receipt"></i></span><span class="nav-text">Đơn hàng</span></a>
+                }
+                @if (CanAccess("Users"))
+                {
+                    <a class="nav-link @(Context.Request.Path.StartsWithSegments("/Admin/Users") ? "active" : "")" href="/Admin/Users/Read"><span class="nav-icon"><i class="bi bi-people"></i></span><span class="nav-text">Tài khoản</span></a>
+                }
+                @if (CanAccess("Menus"))
+                {
+                    <a class="nav-link @(Context.Request.Path.StartsWithSegments("/Admin/Menus") ? "active" : "")" href="/Admin/Menus/Index"><span class="nav-icon"><i class="bi bi-shield-check"></i></span><span class="nav-text">Phân quyền</span></a>
+                }
+                <a class="nav-link" href="/Admin/Account/Logout"><span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span><span class="nav-text">Đăng xuất</span></a>
+            </nav>
+
+            
+
+            <div class="sidebar-footer">
+                <span class="status-dot"></span>
+                <span class="sidebar-footer-text">Website đang hoạt động</span>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <nav class="navbar admin-navbar navbar-expand bg-white">
+                <div class="container-fluid px-3 px-lg-4">
+                    <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true" aria-label="Toggle sidebar">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+
+                    <form class="d-none d-md-flex ms-3 flex-grow-1" role="search">
+                        <input class="form-control search-input" type="search" placeholder="Tìm kiếm trong trang quản trị" aria-label="Tìm kiếm">
+                    </form>
+                </div>
+                
+            </nav>  
+                @RenderBody()
+            
+
+            <footer class="admin-footer">
+                <div class="container-fluid px-3 px-lg-4">
+                    <span>Eureka Admin · Quản lý cửa hàng</span>
+                    <span>Quản lý sản phẩm, tin tức và đơn hàng</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/Admin/js/bootstrap.bundle.min.js"></script>
+    <script src="~/Admin/js/main.js"></script>
+</body>
+</html>

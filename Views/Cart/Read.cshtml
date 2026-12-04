@@ -1,0 +1,169 @@
+﻿@{
+    Layout = "~/Views/_Shared/_LayoutIndex.cshtml";
+}
+
+@using project_btvn.Models
+@using Newtonsoft.Json
+
+@{
+    string json_cart = Context.Session.GetString("cart");
+    List<Item> cart = new List<Item>();
+    if (!String.IsNullOrEmpty(json_cart))
+    {
+        cart = JsonConvert.DeserializeObject<List<Item>>(json_cart);
+    }
+}
+
+<div class="container" style="padding: 30px;">
+    <h2 style="margin-bottom: 20px; font-weight: bold;">Bag</h2>
+
+    @if (cart.Count > 0)
+    {
+        <form action="/Cart/Update" method="post">
+            <!-- Bọc toàn bộ layout thành 2 cột: Trái (Giỏ hàng), Phải (Summary) -->
+            <div style="display: flex; flex-wrap: wrap; gap: 30px; align-items: flex-start;">
+
+                <!-- CỘT TRÁI: Danh sách sản phẩm trong giỏ -->
+                <div style="flex: 2; min-width: 600px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                    <table class="table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #eee; text-align: left; color: #666;">
+                                <th style="padding: 10px;">Image</th>
+                                <th style="padding: 10px;">Name</th>
+                                <th style="padding: 5px;">Price</th>
+                                <th style="padding: 10px; text-align: center;">Quantity</th>
+                                <th style="padding: 5px;">Total</th>
+                                <th style="padding: 10px; text-align: center;">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in cart)
+                            {
+                                <tr style="border-bottom: 1px solid #eee; vertical-align: middle;">
+                                    <td style="padding: 10px;">
+                                        <img src="~/Upload/Products/@item.ProductRecord.Photo" style="width: 70px; height: 70px; object-fit: cover; border-radius: 4px;" />
+                                    </td>
+                                    <td style="padding: 10px;">
+                                        <a href="/Products/Detail/@item.ProductRecord.Id" style="text-decoration: none; color: #333; font-weight: 550;">@item.ProductRecord.Name</a>
+                                        <div style="font-size: 13px; color: #777; margin-top: 4px;">
+                                            @if (!string.IsNullOrEmpty(item.Color))
+                                            {
+                                                <span style="margin-right: 10px;">Color: <strong>@item.Color</strong></span>
+                                            }
+                                            @if (!string.IsNullOrEmpty(item.Size))
+                                            {
+                                                <span>Size: <strong>@item.Size</strong></span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td style="padding: 10px;">
+                                        @string.Format("{0:N0}", item.ProductRecord.Price - (item.ProductRecord.Price * item.ProductRecord.Discount) / 100) đ
+                                    </td>
+                                    <td style="padding: 10px; text-align: center;">
+                                        <input type="number" min="1" class="input-control" value="@item.Quantity" name="product_@item.ProductRecord.Id" style="width: 60px; text-align: center; padding: 5px; border: 1px solid #ccc; border-radius: 4px;" required />
+                                    </td>
+                                    <td style="padding: 10px; font-weight: bold; color: #111;">
+                                        @string.Format("{0:N0}", (item.ProductRecord.Price - (item.ProductRecord.Price * item.ProductRecord.Discount) / 100) * item.Quantity) đ
+                                    </td>
+                                    <td style="padding: 10px; text-align: center;">
+                                        <a href="/Cart/Remove/@item.ProductRecord.Id" style="color: #8d8a8a; font-size: 16px;"><i class="fa fa-trash"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <!-- Nút thao tác dưới danh sách giỏ hàng -->
+                    <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                        <a href="/Cart/Destroy" class="button" style="background: #f5f5f5; color: #333; padding: 8px 16px; border-radius: 4px; text-decoration: none;">Delete All</a>
+                        <div>
+                            <a href="/Home" class="button" style="background: #333; color: #fff; padding: 8px 16px; border-radius: 4px; text-decoration: none; margin-right: 10px;">Continue Shopping</a>
+                            <input type="submit" class="button" value="Update" style="background: #333; color: #fff; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI: Summary / Tóm tắt thanh toán -->
+                <div style="flex: 1; min-width: 300px; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                    <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 18px; font-weight: bold;">Summary</h3>
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px; color: #555;">
+                        <span>Subtotal</span>
+                        <span style="font-weight: 500;">@string.Format("{0:N0}", Cart.CartTotal(Context.Session)) ₫</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: #555;">
+                        <span>Estimated Delivery & Handling</span>
+                        <span style="color: #28a745; font-weight: 500;">Free</span>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid #eee; margin: 15px 0;">
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 18px; font-weight: bold; color: #111;">
+                        <span>Total</span>
+                        <span style="color: #007bff;">@string.Format("{0:N0}", Cart.CartTotal(Context.Session)) ₫</span>
+                    </div>
+
+                    <a href="/Cart/Checkout" class="checkout-btn" style="display: block; width: 100%; background: #000; color: #fff; text-align: center; padding: 12px; border-radius: 25px; text-decoration: none; font-weight: bold; transition: background 0.3s;">Checkout</a>
+                </div>
+
+            </div>
+        </form>
+    }
+    else
+    {
+        <div style="padding: 40px 0; text-align: center;">
+            <h4 style="color: #777; margin-bottom: 20px;">There are no items in your bag.</h4>
+            <a href="/Home" class="button" style="background: #000; color: #fff; padding: 10px 20px; border-radius: 4px; text-decoration: none;">Continue Shopping</a>
+        </div>
+    }
+</div>
+<div class="container-bottom-main">
+    <div class="bottom-main">
+        <div class="bottom-container">
+            <div class="footer-col">
+                <h4 class="footer-title">Icononic</h4>
+                <ul class="bottom-list">
+                    <li>
+                        <a href="">Air Force 1</a>
+                        <a href="">King crown</a>
+                        <a href="">Air Max 90</a>
+                        <a href="">Air Max 50</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-title">Shoes</h4>
+                <ul class="bottom-list">
+                    <li>
+                        <a href="">All Shoes</a>
+                        <a href="">Custom Shoes</a>
+                        <a href="">Nike Shoes</a>
+                        <a href="">Adidas Shoes</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-title">Clothing</h4>
+                <ul class="footer-list">
+                    <li>
+                        <a href="">All Clothing</a>
+                        <a href="">MOdest Wear</a>
+                        <a href="">Hoodies & Pullovers</a>
+                        <a href="">Shirts & Tops</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-title">Kids</h4>
+                <ul class="footer-list">
+                    <li>
+                        <a href="">Infant & Toddler Shoes</a>
+                        <a href="">Kids' Shoes</a>
+                        <a href="">Kids' Summer Shoes</a>
+                        <a href="">Kids' Basketball Shoes</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

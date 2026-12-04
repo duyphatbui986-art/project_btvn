@@ -1,0 +1,62 @@
+﻿@{
+    //Set Layout for this view
+    Layout = "~/Areas/Admin/Views/_Shared/_Layout.cshtml";
+}
+@using project_btvn.Models
+
+@{
+    string _FormAction = ViewBag.FormAction;
+    string _Name = Model != null ? Model.Name : "";
+    string _Controller = Model != null ? Model.Controller : "";
+    string _Action = Model != null ? Model.Action: "";
+}
+
+
+<main class="dashboard-content">
+    <div class="container-fluid px-3 px-lg-4 py-4">
+        <div class="page-heading">
+            <div class="page-heading-copy">
+                <span class="page-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+                <div>
+                    <p class="eyebrow mb-1">Management</p>
+                    <h1 class="h3 mb-1">Create Menu</h1>
+                    <p class="text-muted mb-0">Create a new menu item with controller and action assignments.</p>
+                </div>
+            </div>
+            <div class="heading-actions"><a class="btn btn-outline-secondary btn-sm" href="/Admin/Menus"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Menus</a></div>
+        </div>
+
+        <section class="row g-3">
+            <div class="col-12 col-xl-8">
+                <form method="post" action="@_FormAction" class="panel">
+                    <div class="panel-header"><div><h2 class="h5 mb-1 section-title"><i class="bi bi-person-plus" aria-hidden="true"></i><span>Menu Information</span></h2><p class="text-muted mb-0">Create a user account with validated fields.</p></div></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="name"> Name</label>
+                            <input class="form-control" value="@_Name" type="text" name="Name" required>
+
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="email">Controller</label>
+                            <input class="form-control" value="@_Controller" type="text" name="Controller" required>
+
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="password">Action</label>
+                            <input class="form-control" type="text" name="Action" />
+                           
+                        </div>
+
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                        <a class="btn btn-outline-secondary" href="/Admin/Menus">Cancel</a>
+                        
+                        <input type="submit" value="Process" class="btn btn-primary">
+                        </div>
+                </form>
+            </div>
+
+        </section>
+    </div>
+</main>

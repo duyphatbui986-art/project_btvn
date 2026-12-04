@@ -1,0 +1,399 @@
+body{
+    margin: 0;
+}
+@font-face {
+    font-family: "Satoshi";
+    src: url('../font/Satoshi_Complete/Satoshi-Regular.ttf');
+}
+@font-face {
+    font-family: "Satoshi";
+    src: url('../font/Satoshi_Complete/Satoshi-Light.ttf');
+    font-weight: 300;
+}
+@font-face {
+    font-family: "Satoshi";
+    src: url('../font/Satoshi_Complete/Satoshi-LightItalic.ttf');
+    font-weight: 300;
+    font-style:italic;
+}
+@font-face {
+    font-family: "Satoshi";
+    src: url('../font/Satoshi_Complete/Satoshi-Regular.ttf');
+    font-weight: 400;
+}
+@font-face {
+    font-family: "Satoshi";
+    src: url('../font/Satoshi_Complete/Satoshi-Medium.ttf');
+    font-weight: 500;
+}
+@font-face {
+    font-family: "Satoshi";
+    src: url('../font/Satoshi_Complete/Satoshi-MediumItalic.ttf');
+    font-weight: 500;
+    font-style: italic;
+}
+@font-face {
+    font-family: "Satoshi";
+    src: url('../font/Satoshi_Complete/Satoshi-Bold.ttf');
+    font-weight: 700;
+    
+}
+@font-face {
+    font-family: "Satoshi";
+    src: url('../font/Satoshi_Complete/Satoshi-BoldItalic.ttf');
+    font-weight: 700;
+    font-style:italic;
+}
+*{
+    font-family: "Satoshi";
+}
+.container-content-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 24px 100px 24px 100px;
+    height:70px;
+    
+    
+}
+.shop-name{
+    font-size: 24px;
+    font-weight:300;
+    line-height: 41.3px;
+    letter-spacing: 0%;
+    font-family: 'Condiment';
+   
+}
+ul{
+    margin:0;
+    padding: 0;
+    list-style-type: none;
+    
+}
+.menu ul{
+    display: flex;
+    margin-left: 210px;
+    
+    
+}
+.menu ul li{
+    margin-right: 24px;
+    
+}
+.menu ul li:last-child{
+    margin-right: 0;
+}
+.menu ul li a{
+    color: #000000;
+    font-size: 16px;
+    font-weight:500;
+    line-height: auto;
+    text-decoration: none;
+}
+.content-header-right{
+    display: flex;
+    align-items: center;
+}
+.form-search input{
+    width: 200px;
+    height: 48px;
+    background-color: #f0f0f0;
+    border-radius: 62px;
+    padding: 16px 12px;
+    box-sizing: border-box;
+    border: 0;
+
+
+}
+.form-search{
+    position:relative;
+    margin-right: 40px;
+}
+.form-search input:focus{
+    outline: unset;
+}
+.form-search button{
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    right: 0; 
+    top: 0;
+    border-radius: 62px;
+}
+.content-header-right a{
+    display: inline-block;
+    
+}
+.content-header-right .cart{
+    margin-right: 14px;
+    
+}
+.header-cart{
+    margin-right: 14px;
+
+}
+.header-cart img{
+    width:24px;
+    height: 24px;
+}
+.login-container{
+    max-width: 775px;
+    height: 500px;
+    margin: 40px auto;
+    padding: 20px;
+}
+.login-title{
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 28px;
+}
+.login-body{
+    display: flex;
+    justify-content:space-between;
+    align-items:center;
+
+}
+.login-body{
+    
+    max-width: 775px;
+    
+
+}
+.main-left{
+    max-width: 327px;
+    flex: 1;
+}
+.row{
+   margin-bottom: 20px;
+}
+.row label{
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: #666;
+    margin-bottom: 4px;
+    letter-spacing: 0.75px;
+}
+.row input{
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #ccc;
+    padding: 13px 0 19px 0;
+    outline: none;
+    font-size:14px;
+}
+.password{
+    position: relative;
+
+}
+.password i{
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #888;
+
+}
+.login-button {
+  width: 100%;
+  padding: 12px;
+  background-color: #f2f2f2;
+  color: #999;
+  border: none;
+  border-radius: 2px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.divider{
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 335px;
+    margin: 0 40px;
+}
+.divider::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: #e0e0e0;
+}
+
+.divider span {
+  position: relative;
+  background: #fff;
+  padding: 5px 0;
+  font-size: 12px;
+  color: #888;
+  background-color: #ffffff; /* Trùng với màu nền của trang web */
+  padding: 12px 0; /* Khoảng cách trên/dưới để đẩy đường kẻ ra xa chữ OR */
+}
+
+/* Cột Social bên phải */
+.main-right {
+  flex: 1;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btn-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #111;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-social img {
+  width: 18px;
+  height: 18px;
+}
+.login-footer {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.forgot-link {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #111;
+  text-decoration: none;
+  margin: 35px 0 15px 0;
+}
+
+.captcha-text {
+  font-size: 12px;
+  color: #888;
+}
+
+.captcha-text a {
+  color: #888;
+}
+.site-footer {
+  background-color: #111111;
+  color: #7e7e7e;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  padding: 40px 40px 20px 40px;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Phần trên: Các cột liên kết */
+.footer-links {
+  display: flex;
+  gap: 120px;
+  margin-bottom: 60px;
+}
+
+.footer-column ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-column h4 {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+.footer-column a {
+  color: #7e7e7e;
+  text-decoration: none;
+  display: block;
+  margin-bottom: 8px;
+  transition: color 0.2s ease;
+}
+
+.footer-column a:hover {
+  color: #ffffff;
+}
+
+/* Cột 1 nổi bật */
+.bold-column a {
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  line-height: 17px ;
+  padding-top: 9px;
+}
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #111111; /* Có thể dùng #222 nếu muốn đường kẻ mờ */
+  padding-top: 15px;
+  font-size: 11px;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.location {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.copyright {
+  color: #7e7e7e;
+}
+
+.footer-right {
+  display: flex;
+  gap: 20px;
+}
+
+.footer-right a {
+  color: #7e7e7e;
+  text-decoration: none;
+}
+
+.footer-right a:hover {
+  color: #ffffff;
+}
+
+/* Responsive cho màn hình nhỏ */
+@media (max-width: 768px) {
+  .footer-links {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .footer-right {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

@@ -1,0 +1,70 @@
+@using project_btvn.Models
+@model ItemOrder
+@{
+    Layout = "~/Views/_Shared/_LayoutIndex.cshtml";
+    var details = ViewBag.OrderDetails as IEnumerable<dynamic>;
+    var status = Model.Status switch
+    {
+        1 => "Handle",
+        2 => "Transport",
+        3 => "Complete",
+        _ => "Order"
+    };
+}
+
+<div class="order-details-page">
+    <a class="back-orders" href="/Cart/Orders">My Orders</a>
+    <div class="order-details-card">
+        <div class="order-details-header">
+            <div>
+                <p class="orders-eyebrow">Order details</p>
+                <h1>#DH@(Model.Create.ToString("yyyy"))@Model.Id</h1>
+                <p>Placed on @Model.Create.ToString("dd/MM/yyyy HH:mm:ss")</p>
+            </div>
+            <span class="order-status status-@Model.Status">@status</span>
+        </div>
+
+        <div class="order-progress">
+            @foreach (var step in new[] { "Order", "Handle", "Transport", "Complete" })
+            {
+                var stepIndex = Array.IndexOf(new[] { "Order", "Handle", "Transport", "Complete" }, step);
+                <div class="progress-step @(stepIndex <= Model.Status ? "current" : "")">
+                    <span>@(stepIndex <= Model.Status ? "" : "")</span>
+                    <strong>@step</strong>
+                </div>
+            }
+        </div>
+
+        <h2>Purchased products</h2>
+        <div class="order-product-list">
+            @if (details != null)
+            {
+                foreach (var item in details)
+                {
+                    <div class="order-product">
+                        <img src="~/Upload/Products/@item.Product.Photo" alt="@item.Product.Name" />
+                        <div class="order-product-info">
+                            <strong>@item.Product.Name</strong>
+                            <span>Quantity: @item.Detail.Quantity</span>
+                            <span>Price: @String.Format("{0:N0}", item.Detail.Price) &#x20AB;</span>
+                           
+                        </div>
+                        <strong>@String.Format("{0:N0}", item.Detail.Price * item.Detail.Quantity) &#x20AB</strong>
+                    </div>
+                }
+            }
+        </div>
+        <div class="order-total"><span>Total</span><strong>@String.Format("{0:N0}", Model.Price) &#x20AB;</strong></div>
+    </div>
+</div>
+
+<style>
+    .order-details-page { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    .back-orders { color: #111; text-decoration: none; }.back-orders:hover { color: #ff4d4f; }
+    .order-details-card { margin-top: 18px; padding: 30px; border: 1px solid #eee; border-radius: 16px; background: #fff; box-shadow: 0 8px 25px rgba(0,0,0,.05); }
+    .order-details-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }.orders-eyebrow { margin: 0 0 6px; color: #ff4d4f; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }.order-details-header h1 { margin: 0 0 8px; }.order-details-header p { margin: 0; color: #777; }
+    .order-status { display: inline-block; min-width: 82px; padding: 7px 12px; border-radius: 20px; color: #fff; text-align: center; font-size: 12px; }.status-0 { background: #777; }.status-1 { background: #d98b00; }.status-2 { background: #2775d7; }.status-3 { background: #20a05a; }
+    .order-progress { display: flex; justify-content: space-between; margin: 35px 0; padding: 0 10px; }.progress-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 25%; color: #aaa; font-size: 13px; }.progress-step:not(:last-child)::after { content: ''; position: absolute; top: 14px; left: 62%; width: 76%; height: 2px; background: #e5e5e5; }.progress-step span { z-index: 1; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #e5e5e5; color: #fff; }.progress-step.current { color: #111; }.progress-step.current span { background: #111; }.progress-step.current:not(:last-child)::after { background: #111; }
+    .order-details-card h2 { margin: 0 0 12px; font-size: 18px; }.order-product-list { border-top: 1px solid #eee; }.order-product { display: flex; align-items: center; gap: 15px; padding: 14px 0; border-bottom: 1px solid #eee; }.order-product img { width: 70px; height: 70px; border-radius: 7px; object-fit: cover; }.order-product-info { display: flex; flex: 1; flex-direction: column; gap: 4px; }.order-product-info span { color: #777; font-size: 13px; }.order-total { display: flex; justify-content: space-between; margin-top: 20px; font-size: 18px; }.order-total strong { color: #ff4d4f; }
+    @@media (max-width: 650px) { .order-details-card { padding: 20px 15px; }.order-details-header { flex-direction: column; }.order-progress { padding: 0; }.progress-step { font-size: 11px; }.progress-step:not(:last-child)::after { left: 60%; width: 80%; }.order-product > strong { display: none; } }
+</style>

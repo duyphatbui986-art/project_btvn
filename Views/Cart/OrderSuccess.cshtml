@@ -1,0 +1,94 @@
+﻿@{
+    Layout = "~/Views/_Shared/_LayoutIndex.cshtml";
+}
+@using project_btvn.Models
+@model project_btvn.Models.ItemOrder
+
+<div class="container" style="max-width: 850px; margin: 40px auto; padding: 35px; background: #fff; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+
+    <!-- Tiêu đề thành công -->
+    <div style="text-align: center; margin-bottom: 30px;">
+        <div style="font-size: 45px; color: #28a745; margin-bottom: 10px;">✓</div>
+        <h2 style="font-weight: bold; color: #111; font-size: 26px; margin-bottom: 8px;">Thank you for your order!</h2>
+        @if (Model != null)
+        {
+            <p style="color: #666; font-size: 14px;">
+                Your order reference is: <strong style="color: #111;">#DH000@Model.Id</strong>. We will contact you soon to confirm and ship your items.
+            </p>
+        }
+    </div>
+
+    @if (Model != null)
+    {
+        <!-- Khung thông tin đơn hàng -->
+        <!-- Khung thông tin đơn hàng -->
+        <div style="background: #fdfdfd; border: 1px solid #eaeaea; padding: 25px; border-radius: 6px; margin-bottom: 25px;">
+            <h3 style="font-size: 16px; font-weight: bold; margin-top: 0; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; color: #333;">
+                 Order Information
+            </h3>
+
+
+            @if (Model != null)
+            {
+                <div style="margin-bottom: 12px; font-size: 14px;">
+                    <span><strong>Order ID:</strong> <span style="color: #e53935; font-weight: bold;">#DH@(Model.Create.ToString("yyyy"))@Model.Id</span></span>
+                </div>
+
+                <!-- 2. Thời gian đặt hàng thực tế riêng (Ngày, giờ, phút) -->
+                <div style="margin-bottom: 12px; font-size: 14px;">
+                    <span><strong>Order Time:</strong> @Model.Create.ToString("dd/MM/yyyy HH:mm:ss")</span>
+                </div>
+
+                <!-- 3. Phương thức thanh toán -->
+                <div style="margin-bottom: 12px; font-size: 14px;">
+                    <span><strong>Payment Method:</strong> Cash on Delivery (COD)</span>
+                </div>
+
+                <!-- 4. Mã khách hàng hoặc thông tin khác -->
+                <div style="font-size: 14px;">
+                    <span><strong>Customer ID:</strong> @Model.CustomerId</span>
+                </div>
+            }
+        </div>
+
+        <!-- Danh sách sản phẩm đã mua -->
+        <div style="margin-bottom: 25px;">
+            <h4 style="font-size: 15px; font-weight: bold; margin-bottom: 15px; color: #333;">PURCHASED PRODUCTS:</h4>
+
+            <div style="border-top: 1px solid #eee;">
+                @if (ViewBag.OrderDetails != null)
+                {
+                    foreach (var item in ViewBag.OrderDetails)
+                    {
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; font-size: 14px;">
+                            <div>
+                                <span style="font-weight: 500; color: #111;">@item.Product.Name</span>
+                                <span style="color: #777; font-size: 12px; display: block;">x @item.Detail.Quantity</span>
+                            </div>
+                            <div style="font-weight: bold; color: #111;">
+                                @string.Format("{0:N0}", item.Detail.Price * item.Detail.Quantity) đ
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Tổng tiền thanh toán -->
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #fafafa; padding: 15px 20px; border-radius: 6px; margin-bottom: 30px;">
+            <span style="font-size: 16px; font-weight: bold; color: #333;">Total Amount:</span>
+            <span style="font-size: 20px; font-weight: bold; color: #e53935;">@string.Format("{0:N0}", Model.Price) đ</span>
+        </div>
+    }
+
+    <!-- Các nút điều hướng -->
+    <div style="text-align: center; display: flex; justify-content: center; gap: 15px;">
+        <a href="/Home" style="background: #000; color: #fff; padding: 12px 25px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 14px;">
+             Return to Home
+        </a>
+        <a href="/Cart/Orders" style="background: #f0f0f0; color: #333; padding: 12px 25px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 14px;">
+             View My Orders
+        </a>
+    </div>
+
+</div>

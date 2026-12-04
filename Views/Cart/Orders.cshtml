@@ -1,0 +1,78 @@
+@using project_btvn.Models
+@model List<ItemOrder>
+@{
+    Layout = "~/Views/_Shared/_LayoutIndex.cshtml";
+}
+
+<div class="orders-page">
+    <div class="orders-card">
+        <div class="orders-heading">
+            <div>
+                <p class="orders-eyebrow">Account</p>
+                <h1>My Orders</h1>
+                <p>Track your orders and view your purchase history.</p>
+            </div>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="orders-empty">
+                <h2>No orders yet</h2>
+                <p>Your completed orders will appear here.</p>
+                <a href="/Products">Start shopping</a>
+            </div>
+        }
+        else
+        {
+            <div class="orders-list">
+                @foreach (var order in Model)
+                {
+                    var status = order.Status switch
+                    {
+                        1 => "Handle",
+                        2 => "Transport",
+                        3 => "Complete",
+                        _ => "Order"
+                    };
+                    <div class="order-row">
+                        <div>
+                            <strong>#DH@(order.Create.ToString("yyyy"))@order.Id</strong>
+                            <span>@order.Create.ToString("dd/MM/yyyy HH:mm:ss")</span>
+                        </div>
+                        <div class="order-row-right">
+                            @if (order.Status == 3)
+                            {
+                                <a href="/Cart/Review/@order.Id" class="order-review">Review products</a>
+                            }
+                            <span class="order-status status-@order.Status">@status</span>
+                            <strong>@String.Format("{0:N0}", order.Price) &#x20AB;</strong>
+                            
+                            <a class="order-view" href="/Cart/OrderDetails/@order.Id">View details ›</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .orders-page { max-width: 1000px; margin: 45px auto; padding: 0 20px; }
+    .orders-card { padding: 30px; border: 1px solid #eee; border-radius: 16px; background: #fff; box-shadow: 0 8px 25px rgba(0,0,0,.05); }
+    .orders-eyebrow { margin: 0 0 6px; color: #ff4d4f; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .orders-heading h1 { margin: 0 0 8px; color: #111; font-size: 30px; }
+    .orders-heading p:last-child { margin: 0 0 25px; color: #777; }
+    .orders-list { border-top: 1px solid #eee; }
+    .order-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 4px; border-bottom: 1px solid #eee; color: #111; text-decoration: none; }
+    .order-row:hover { background: #fafafa; }
+    .order-row > div, .order-row-right { display: flex; align-items: center; gap: 18px; }
+    .order-row > div:first-child { flex-direction: column; align-items: flex-start; gap: 5px; }
+    .order-row span { color: #777; font-size: 13px; }
+    .order-status { min-width: 82px; padding: 6px 10px; border-radius: 20px; color: #fff !important; text-align: center; font-size: 12px !important; }
+    .status-0 { background: #777; }.status-1 { background: #d98b00; }.status-2 { background: #2775d7; }.status-3 { background: #20a05a; }
+    .order-view { color: #111 !important; }
+    .order-review { color: #ff4d4f !important; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+    .order-review:hover, .order-view:hover { text-decoration: underline; }
+    .orders-empty { padding: 55px 20px; text-align: center; }.orders-empty h2 { margin-bottom: 8px; }.orders-empty p { color: #777; }.orders-empty a { display: inline-block; margin-top: 12px; padding: 11px 22px; border-radius: 22px; background: #111; color: #fff; text-decoration: none; }
+    @@media (max-width: 700px) { .orders-card { padding: 20px 15px; }.order-row, .order-row-right { align-items: flex-start; flex-direction: column; gap: 9px; }.order-row-right { width: 100%; } }
+</style>

@@ -1,0 +1,12 @@
+﻿@{
+    Layout = "~/Views/_Shared/_LayoutDetail.cshtml";
+}
+@using project_btvn.Models
+
+<div class="middle" style="margin:20px 320px;">
+
+@*Html. Raw la doi tuong de chuyen cac the html dac biet sang dang html thường *@
+@Html.Raw(Model.Description)
+@Html.Raw(Model.Content)
+
+</div>
